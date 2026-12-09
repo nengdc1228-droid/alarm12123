@@ -1,0 +1,84 @@
+package com.example.alarm12123
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.Context
+import android.content.Intent
+import android.service.notification.NotificationListenerService
+import android.service.notification.StatusBarNotification
+
+class NotifyService : NotificationListenerService() {
+
+    companion object {
+        // 未做任何选择时的兜底目标（交管12123 包名候选）
+        val TARGET_PACKAGES = setOf("com.gov.itsvsg.android.gj12123")
+
+        // 默认关键词（主界面可改）
+        val DEFAULT_WORDS = listOf("违停", "违法停车", "停车告知", "挪车", "拖移")
+
+        const val CHANNEL_ALARM = "alarm_12123"
+        const val ACTION_STOP = "com.example.alarm12123.STOP_ALARM"
+        const val PREFS = "monitor"
+        const val KEY_LAST = "last_notify"
+        const val KEY_APPS = "target_apps"   // 用户勾选的监控App包名集合
+        const val KEY_WORDS = "keywords"     // 用户自定义关键词，逗号分隔
+
+        fun createChannels(context: Context) {
+            val nm = context.getSystemService(NotificationManager::class.java)
+            nm.createNotificationChannel(
+                NotificationChannel(CHANNEL_ALARM, "挪车报警", NotificationManager.IMPORTANCE_HIGH).apply {
+                    // 声音由 AlarmController 用 MediaPlayer 循环播放，通道本身不发声，避免重叠
+                    setSound(null, null)
+                    enableVibration(false)
+                    lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+                }
+            )
+        }
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        createChannels(this)
+    }
+
+    override fun onNotificationPosted(sbn: StatusBarNotification) {
+        val pkg = sbn.packageName ?: return
+        val extras = sbn.notification?.extras ?: return
+        val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString() ?: ""
+        val text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString() ?: ""
+        val bigText = extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString() ?: ""
+
+        val prefs = getSharedPreferences(PREFS, MODE_PRIVATE)
+
+        // 记录最近一条通知，便于在主界面核对包名和通知内容
+        prefs.edit()
+            .putString(KEY_LAST, "包名: $pkg\n标题: $title\n内容: $text\n$bigText")
+            .apply()
+
+        // 监控目标：用户勾选的App；没勾选过则默认按 12123 兜底
+        val chosen = prefs.getStringSet(KEY_APPS, null)
+        val isTarget = if (chosen.isNullOrEmpty()) {
+            pkg in TARGET_PACKAGES || pkg.contains("12123")
+        } else {
+            pkg in chosen
+        }
+        if (!isTarget) return
+
+        // 触发关键词：主界面可改；用逗号/顿号分隔
+        val words = prefs.getString(KEY_WORDS, null)
+            ?.split(",", "，", "、")
+            ?.map { it.trim() }
+            ?.filter { it.isNotEmpty() }
+            ?.takeIf { it.isNotEmpty() }
+            ?: DEFAULT_WORDS
+
+        val fullText = "$title $text $bigText"
+        if (words.any { fullText.contains(it) }) AlarmController.start(this)
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_STOP) AlarmController.stop(this)
+        return super.onStartCommand(intent, flags, startId)
+    }
+}
