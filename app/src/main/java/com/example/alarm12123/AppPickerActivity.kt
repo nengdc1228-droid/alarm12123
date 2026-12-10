@@ -35,7 +35,7 @@ class AppPickerActivity : Activity() {
         val launchable = resolveInfos.mapNotNull { ri ->
             val pkg = ri.activityInfo.packageName
             if (pkg !in seen && seen.add(pkg)) ri else null
-        }.filter { it.applicationInfo != null && it.applicationInfo.enabled }
+        }.filter { it.activityInfo.applicationInfo.enabled }
         val labels = launchable.map { ri -> ri.loadLabel(pm).toString() }
         packages = launchable.map { it.activityInfo.packageName }
         // 按名字排序显示，显示格式：应用名（包名）
