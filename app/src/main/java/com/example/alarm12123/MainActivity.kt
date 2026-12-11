@@ -76,10 +76,5 @@ class MainActivity : Activity() {
             }.ifEmpty { chosen.toList() }.joinToString("、")
         }
         findViewById<TextView>(R.id.tvTargets).text = "当前监控：$targetText"
-
-        // 显示最近一条收到的通知，用来核对包名与通知文字格式
-        findViewById<TextView>(R.id.tvLast).text =
-            prefs.getString(NotifyService.KEY_LAST,
-                "暂未收到任何通知。\n\n收到一条通知后这里会显示它的包名和文字，\n如果没触发报警，多半是关键词没匹配上，在上方修改关键词即可。")
     }
 }
