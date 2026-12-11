@@ -90,6 +90,8 @@ class NotifyService : NotificationListenerService() {
         val fullText = "$title $text $bigText"
         val hit = words.firstOrNull { fullText.contains(it) }
         if (hit != null) {
+            // 未付费到期后：不再触发报警
+            if (License.isLocked(this)) return
             // 记录报警来源信息，供全屏报警页显示"来自哪个App、命中什么关键词"
             val appLabel = try {
                 packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
