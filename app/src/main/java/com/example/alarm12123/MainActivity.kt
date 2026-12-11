@@ -58,6 +58,11 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        // 试用到期且未激活 → 强制跳到付费页
+        if (License.isLocked(this)) {
+            startActivity(Intent(this, PayGateActivity::class.java))
+        }
+
         val granted = NotificationManagerCompat.getEnabledListenerPackages(this)
             .contains(packageName)
         findViewById<TextView>(R.id.tvStatus).text =
