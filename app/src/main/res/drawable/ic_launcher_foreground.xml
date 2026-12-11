@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 白色警铃 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,70c2.2,0 4,-1.8 4,-4h-8c0,2.2 1.8,4 4,4zM66,58v-10c0,-6.14 -3.26,-11.28 -9,-12.64V34c0,-1.66 -1.34,-3 -3,-3s-3,1.34 -3,3v1.36C45.28,36.72 42,41.84 42,48v10l-4,4v2h32v-2l-4,-4z" />
+    <!-- 左右声波弧线 -->
+    <path
+        android:pathData="M31.5,48c0,-3.84 1.5,-7.32 3.94,-9.92"
+        android:strokeColor="#FFE082"
+        android:strokeLineCap="round"
+        android:strokeWidth="3"
+        android:fillColor="#00000000" />
+    <path
+        android:pathData="M76.5,48c0,-3.84 -1.5,-7.32 -3.94,-9.92"
+        android:strokeColor="#FFE082"
+        android:strokeLineCap="round"
+        android:strokeWidth="3"
+        android:fillColor="#00000000" />
+    <path
+        android:pathData="M26,48c0,-6.6 2.6,-12.6 6.8,-17.1"
+        android:strokeColor="#FFE082"
+        android:strokeLineCap="round"
+        android:strokeWidth="3"
+        android:fillColor="#00000000" />
+    <path
+        android:pathData="M82,48c0,-6.6 -2.6,-12.6 -6.8,-17.1"
+        android:strokeColor="#FFE082"
+        android:strokeLineCap="round"
+        android:strokeWidth="3"
+        android:fillColor="#00000000" />
+</vector>
