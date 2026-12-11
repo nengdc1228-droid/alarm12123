@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import org.json.JSONObject
 
 class NotifyService : NotificationListenerService() {
 
@@ -21,8 +22,9 @@ class NotifyService : NotificationListenerService() {
         const val ACTION_STOP = "com.example.alarm12123.STOP_ALARM"
         const val PREFS = "monitor"
         const val KEY_LAST = "last_notify"
-        const val KEY_APPS = "target_apps"   // 用户勾选的监控App包名集合
-        const val KEY_WORDS = "keywords"     // 用户自定义关键词，逗号分隔
+        const val KEY_APPS = "target_apps"       // 用户勾选的监控App包名集合
+        const val KEY_WORDS = "keywords"         // 全局默认关键词，逗号分隔
+        const val KEY_OVERRIDES = "app_keywords" // 每个App的专属关键词 JSON：{包名: "kw1,kw2"}
 
         fun createChannels(context: Context) {
             val nm = context.getSystemService(NotificationManager::class.java)
@@ -65,13 +67,23 @@ class NotifyService : NotificationListenerService() {
         }
         if (!isTarget) return
 
-        // 触发关键词：主界面可改；用逗号/顿号分隔
-        val words = prefs.getString(KEY_WORDS, null)
+        // 触发关键词：优先用该App的专属关键词（长按App设置），没有则用全局关键词
+        val globalWords = prefs.getString(KEY_WORDS, null)
             ?.split(",", "，", "、")
             ?.map { it.trim() }
             ?.filter { it.isNotEmpty() }
             ?.takeIf { it.isNotEmpty() }
             ?: DEFAULT_WORDS
+        val words = try {
+            JSONObject(prefs.getString(KEY_OVERRIDES, "{}") ?: "{}")
+                .optString(pkg).takeIf { it.isNotBlank() }
+                ?.split(",", "，", "、")
+                ?.map { it.trim() }
+                ?.filter { it.isNotEmpty() }
+                ?.takeIf { it.isNotEmpty() }
+        } catch (_: Exception) {
+            null
+        } ?: globalWords
 
         val fullText = "$title $text $bigText"
         if (words.any { fullText.contains(it) }) AlarmController.start(this)
