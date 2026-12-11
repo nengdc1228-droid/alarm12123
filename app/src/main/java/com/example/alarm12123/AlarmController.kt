@@ -97,10 +97,28 @@ object AlarmController {
             Intent(context, NotifyService::class.java).setAction(NotifyService.ACTION_STOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
+        // 从最近一次触发记录里取来源信息（哪个App、命中什么关键词），通知栏动态显示
+        val prefs = context.getSharedPreferences(NotifyService.PREFS, Context.MODE_PRIVATE)
+        val parts = prefs.getString(NotifyService.KEY_TRIGGER, null)?.split("\n")
+        val (title, text) = if (parts != null && parts.size >= 2) {
+            val appLabel = parts[0]
+            val word = parts[1]
+            val body = parts.getOrElse(2) { "" }
+            if (appLabel.contains("12123")) {
+                "违停通知！请立刻挪车" to "来自交管12123 · 命中关键词：$word" +
+                    (if (body.isNotBlank()) " · $body" else "")
+            } else {
+                "收到重要通知！" to "来自$appLabel · 命中关键词：$word" +
+                    (if (body.isNotBlank()) " · $body" else "")
+            }
+        } else {
+            "违停通知！请立刻挪车" to "检测到交管12123的违停推送"
+        }
         val n = NotificationCompat.Builder(context, NotifyService.CHANNEL_ALARM)
             .setSmallIcon(android.R.drawable.ic_dialog_alert)
-            .setContentTitle("违停通知！请立刻挪车")
-            .setContentText("检测到交管12123的违停推送")
+            .setContentTitle(title)
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setOngoing(true)
