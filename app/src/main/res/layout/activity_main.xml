@@ -47,7 +47,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="触发关键词（逗号分隔，通知文字包含任意一个就报警）："
+            android:text="全局关键词（对所有监控App生效；设置过专属关键词的App，专属+全局都会触发）："
             android:textSize="13sp" />
 
         <EditText
@@ -76,11 +76,12 @@
             android:text="停止报警" />
 
         <TextView
-            android:id="@+id/tvLast"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            android:textIsSelectable="true"
+            android:background="#F1F3F5"
+            android:padding="12dp"
+            android:text="【使用说明】\n1. 先点第1个按钮开启通知监听权限，再点第2个允许后台常驻——这两个不做就不会报警。\n2. 点第3个按钮勾选要监控的App；长按某个App可以单独设置它的专属关键词（如微信填：转账,收款）。\n3. 全局关键词对所有监控App生效；设置过专属关键词的App，专属和全局都会触发。\n4. 通知文字包含任意一个关键词时：满音量循环响铃+震动+全屏亮屏（手机静音也会响）。\n5. 平时把本App留在后台即可，不要“强行停止”；报警时点“停止报警”或通知上的按钮结束。\n6. 如果某条通知没触发报警，多半是关键词没对上，可在App选择页长按该App补充专属关键词。"
             android:textSize="13sp" />
     </LinearLayout>
 </ScrollView>
