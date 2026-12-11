@@ -55,7 +55,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:text="你的设备码（点按钮复制，发给作者）："
+            android:text="你的设备码和激活次数（点按钮复制，发给作者）："
             android:textSize="13sp" />
 
         <TextView
@@ -67,6 +67,15 @@
             android:textColor="#B71C1C"
             android:textIsSelectable="true"
             android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvPeriod"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:textColor="#B71C1C"
+            android:textSize="16sp"
             android:textStyle="bold" />
 
         <Button
