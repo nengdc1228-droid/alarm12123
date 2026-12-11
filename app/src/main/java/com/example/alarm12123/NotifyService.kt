@@ -54,7 +54,7 @@ class NotifyService : NotificationListenerService() {
 
         val prefs = getSharedPreferences(PREFS, MODE_PRIVATE)
 
-        // 记录最近一条通知，便于在主界面核对包名和通知内容
+        // 记录最近一条通知
         prefs.edit()
             .putString(KEY_LAST, "包名: $pkg\n标题: $title\n内容: $text\n$bigText")
             .apply()
@@ -68,14 +68,14 @@ class NotifyService : NotificationListenerService() {
         }
         if (!isTarget) return
 
-        // 触发关键词：优先用该App的专属关键词（长按App设置），没有则用全局关键词
+        // 触发关键词（并集模式）：设置过专属关键词的App = 专属+全局都生效；没设置专属的 = 只用全局
         val globalWords = prefs.getString(KEY_WORDS, null)
             ?.split(",", "，", "、")
             ?.map { it.trim() }
             ?.filter { it.isNotEmpty() }
             ?.takeIf { it.isNotEmpty() }
             ?: DEFAULT_WORDS
-        val words = try {
+        val ownWords = try {
             JSONObject(prefs.getString(KEY_OVERRIDES, "{}") ?: "{}")
                 .optString(pkg).takeIf { it.isNotBlank() }
                 ?.split(",", "，", "、")
@@ -84,7 +84,8 @@ class NotifyService : NotificationListenerService() {
                 ?.takeIf { it.isNotEmpty() }
         } catch (_: Exception) {
             null
-        } ?: globalWords
+        } ?: emptyList()
+        val words = (ownWords + globalWords).distinct()
 
         val fullText = "$title $text $bigText"
         val hit = words.firstOrNull { fullText.contains(it) }
