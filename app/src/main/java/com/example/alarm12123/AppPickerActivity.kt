@@ -6,11 +6,13 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.ArrayAdapter
 import android.widget.Button
+import android.widget.EditText
 import android.widget.ListView
 import android.widget.Toast
+import org.json.JSONObject
 
 /**
- * 多选本机所有App，勾选哪些就监控哪些的通知
+ * 多选本机所有App，勾选哪些就监控哪些的通知；长按可给单个App设置专属关键词
  */
 class AppPickerActivity : Activity() {
 
@@ -49,6 +51,40 @@ class AppPickerActivity : Activity() {
             this, android.R.layout.simple_list_item_multiple_choice, displayList
         )
         packages.forEachIndexed { i, p -> listView.setItemChecked(i, p in selected) }
+
+        // 长按某个App → 单独设置它自己的触发关键词（留空则使用主界面的全局关键词）
+        listView.setOnItemLongClickListener { _, _, position, _ ->
+            val pkg = packages[position]
+            val input = EditText(this).apply {
+                hint = "多个关键词用逗号分隔，如：转账,收款"
+                try {
+                    setText(JSONObject(prefs.getString(NotifyService.KEY_OVERRIDES, "{}") ?: "{}").optString(pkg))
+                } catch (_: Exception) {
+                }
+            }
+            AlertDialog.Builder(this)
+                .setTitle("设置专属关键词")
+                .setMessage("只对列表上方显示的这个App生效；留空则使用全局关键词")
+                .setView(input)
+                .setPositiveButton("保存") { _, _ ->
+                    val text = input.text.toString().trim()
+                    val json = try {
+                        JSONObject(prefs.getString(NotifyService.KEY_OVERRIDES, "{}") ?: "{}")
+                    } catch (_: Exception) {
+                        JSONObject()
+                    }
+                    if (text.isEmpty()) json.remove(pkg) else json.put(pkg, text)
+                    prefs.edit().putString(NotifyService.KEY_OVERRIDES, json.toString()).apply()
+                    Toast.makeText(
+                        this,
+                        if (text.isEmpty()) "已清除专属关键词，改用全局关键词" else "已设置专属关键词：$text",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+                .setNegativeButton("取消", null)
+                .show()
+            true
+        }
 
         findViewById<Button>(R.id.btnPickOk).setOnClickListener {
             val picked = mutableSetOf<String>()
