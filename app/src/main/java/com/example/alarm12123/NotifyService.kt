@@ -16,7 +16,7 @@ class NotifyService : NotificationListenerService() {
         val TARGET_PACKAGES = setOf("com.gov.itsvsg.android.gj12123")
 
         // 默认关键词（主界面可改）
-        val DEFAULT_WORDS = listOf("违停", "违法停车", "停车告知", "挪车", "拖移")
+        val DEFAULT_WORDS = listOf("违停", "违法停车", "停车告知", "挪车", "拖移", "立即驶离")
 
         const val CHANNEL_ALARM = "alarm_12123"
         const val ACTION_STOP = "com.example.alarm12123.STOP_ALARM"
