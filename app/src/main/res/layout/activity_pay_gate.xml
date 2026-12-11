@@ -17,35 +17,52 @@
             android:textSize="15sp"
             android:textStyle="bold" />
 
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="① 截屏保存下方收款码 → 微信扫一扫（相册识别）→ 支付 10元/年"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
         <ImageView
             android:id="@+id/imgQr"
-            android:layout_width="280dp"
-            android:layout_height="280dp"
-            android:layout_marginTop="16dp"
-            android:contentDescription="微信收款码"
-            android:src="@drawable/pay_qr" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="260dp"
+            android:layout_height="260dp"
             android:layout_marginTop="8dp"
-            android:text="微信扫码支付：10元 / 年"
-            android:textColor="#2E7D32"
-            android:textSize="17sp"
-            android:textStyle="bold" />
+            android:contentDescription="微信收款码"
+            android:scaleType="fitCenter"
+            android:src="@drawable/pay_qr" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:text="付款后，请把下方设备码（复制发送）和付款截图发给作者，作者会回给你一个激活码："
+            android:text="② 截屏保存下方二维码 → 微信扫一扫（相册识别）添加作者好友 → 把【本页设备码】和【付款截图】发给作者 → 等作者发激活码"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <ImageView
+            android:id="@+id/imgAuthor"
+            android:layout_width="220dp"
+            android:layout_height="220dp"
+            android:layout_marginTop="8dp"
+            android:contentDescription="作者微信二维码"
+            android:scaleType="fitCenter"
+            android:src="@drawable/author_qr" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="你的设备码（点按钮复制，发给作者）："
             android:textSize="13sp" />
 
         <TextView
             android:id="@+id/tvDevice"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="4dp"
             android:gravity="center"
             android:textColor="#B71C1C"
             android:textIsSelectable="true"
