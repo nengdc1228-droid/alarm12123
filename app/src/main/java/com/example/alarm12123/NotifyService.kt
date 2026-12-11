@@ -25,6 +25,7 @@ class NotifyService : NotificationListenerService() {
         const val KEY_APPS = "target_apps"       // 用户勾选的监控App包名集合
         const val KEY_WORDS = "keywords"         // 全局默认关键词，逗号分隔
         const val KEY_OVERRIDES = "app_keywords" // 每个App的专属关键词 JSON：{包名: "kw1,kw2"}
+        const val KEY_TRIGGER = "last_trigger"   // 最近一次报警的来源信息（App名/关键词/通知内容）
 
         fun createChannels(context: Context) {
             val nm = context.getSystemService(NotificationManager::class.java)
@@ -86,7 +87,19 @@ class NotifyService : NotificationListenerService() {
         } ?: globalWords
 
         val fullText = "$title $text $bigText"
-        if (words.any { fullText.contains(it) }) AlarmController.start(this)
+        val hit = words.firstOrNull { fullText.contains(it) }
+        if (hit != null) {
+            // 记录报警来源信息，供全屏报警页显示"来自哪个App、命中什么关键词"
+            val appLabel = try {
+                packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
+            } catch (_: Exception) {
+                pkg
+            }
+            prefs.edit()
+                .putString(KEY_TRIGGER, "$appLabel\n$hit\n$title\n${if (bigText.isNotBlank()) bigText else text}")
+                .apply()
+            AlarmController.start(this)
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
