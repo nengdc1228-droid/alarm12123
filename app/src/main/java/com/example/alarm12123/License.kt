@@ -13,7 +13,7 @@ object License {
 
     // 盐值：与激活码生成器网页保持一致，请勿外泄、勿上传GitHub公开仓库
     private const val SECRET = "NQTX#2026#license"
-    private const val TRIAL_DAYS = 1L
+    private const val TRIAL_DAYS = 150L
     private const val YEAR_DAYS = 365L
     private const val DAY_MS = 24L * 60 * 60 * 1000
 
