@@ -60,6 +60,14 @@ object License {
         return ((first + TRIAL_DAYS * DAY_MS - ref) / DAY_MS) + 1
     }
 
+    /** 试用期的精确到期时间戳（首次启动时间 + 试用天数） */
+    fun trialEndsAt(context: Context): Long {
+        val p = prefs(context)
+        val ref = maxOf(System.currentTimeMillis(), p.getLong("max_time", 0L))
+        val first = p.getLong("first", ref)
+        return first + TRIAL_DAYS * DAY_MS
+    }
+
     /** 当前授权到期时间戳（未激活返回0） */
     fun expiry(context: Context): Long = prefs(context).getLong("expiry", 0L)
 
