@@ -69,7 +69,7 @@ class MainActivity : Activity() {
         val granted = NotificationManagerCompat.getEnabledListenerPackages(this)
             .contains(packageName)
         findViewById<TextView>(R.id.tvStatus).text =
-            if (granted) "通知监听权限：已开启，正在监控" else "通知监听权限：未开启（点下方第1个按钮去开启）"
+            if (granted) "提醒服务：已开启，运行中" else "提醒服务：未开启（点下方第1个按钮去开启）"
 
         // 授权状态显示：已激活显示有效期，未激活显示试用截止时间（精确到分钟）
         val now = System.currentTimeMillis()
@@ -93,6 +93,6 @@ class MainActivity : Activity() {
                     .getOrNull()
             }.ifEmpty { chosen.toList() }.joinToString("、")
         }
-        findViewById<TextView>(R.id.tvTargets).text = "当前监控：$targetText"
+        findViewById<TextView>(R.id.tvTargets).text = "已开启提醒的App：$targetText"
     }
 }
