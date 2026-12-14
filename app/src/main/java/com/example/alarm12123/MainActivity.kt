@@ -71,14 +71,14 @@ class MainActivity : Activity() {
         findViewById<TextView>(R.id.tvStatus).text =
             if (granted) "通知监听权限：已开启，正在监控" else "通知监听权限：未开启（点下方第1个按钮去开启）"
 
-        // 授权状态显示：已激活显示有效期，未激活显示剩余试用天数
+        // 授权状态显示：已激活显示有效期，未激活显示试用截止时间（精确到分钟）
         val now = System.currentTimeMillis()
         val exp = License.expiry(this)
-        val df = SimpleDateFormat("yyyy年M月d日", Locale.CHINA)
+        val df = SimpleDateFormat("yyyy年M月d日 HH:mm", Locale.CHINA)
         findViewById<TextView>(R.id.tvLicense).text = when {
             exp > now -> "已激活，有效期至 ${df.format(Date(exp))}"
             License.isLocked(this) -> "授权状态：已到期，续费后可继续使用"
-            else -> "免费试用中，剩余 ${License.trialDaysLeft(this)} 天"
+            else -> "免费试用中，试用期至 ${df.format(Date(License.trialEndsAt(this)))}"
         }
 
         // 显示当前监控目标
