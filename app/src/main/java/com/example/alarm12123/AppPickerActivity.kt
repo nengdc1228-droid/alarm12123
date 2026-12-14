@@ -12,7 +12,7 @@ import android.widget.Toast
 import org.json.JSONObject
 
 /**
- * 多选本机所有App，勾选哪些就监控哪些的通知；长按可给单个App设置专属关键词
+ * 多选本机所有App，勾选哪些就监控哪些的通知
  */
 class AppPickerActivity : Activity() {
 
@@ -91,14 +91,14 @@ class AppPickerActivity : Activity() {
             packages.forEachIndexed { i, p -> if (listView.isItemChecked(i)) picked.add(p) }
             // getStringSet 的已知坑：必须换一个新 HashSet 再写入，否则修改不生效
             prefs.edit().putStringSet(NotifyService.KEY_APPS, HashSet(picked)).apply()
-            Toast.makeText(this, "已选择 ${picked.size} 个App进行监控", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "已选择 ${picked.size} 个App开启提醒", Toast.LENGTH_SHORT).show()
             finish()
         }
 
         findViewById<Button>(R.id.btnPickDefault).setOnClickListener {
             AlertDialog.Builder(this)
                 .setTitle("恢复默认")
-                .setMessage("清空当前选择，恢复为只监控交管12123？")
+                .setMessage("清空当前选择，恢复为只提醒交管12123？")
                 .setPositiveButton("确定") { _, _ ->
                     prefs.edit().putStringSet(NotifyService.KEY_APPS, HashSet(NotifyService.TARGET_PACKAGES)).apply()
                     Toast.makeText(this, "已恢复默认（仅12123）", Toast.LENGTH_SHORT).show()
